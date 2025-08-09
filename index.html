@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Drishti's Dreams</title>
+<style>
+  body {
+    margin: 0;
+    background: radial-gradient(ellipse at bottom, #0d1b2a 0%, #000 100%);
+    overflow: hidden;
+    font-family: 'Segoe UI', sans-serif;
+    color: white;
+  }
+  canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+  .popup {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%,-50%) scale(0);
+    background: rgba(20,20,30,0.95);
+    padding: 20px 30px;
+    border-radius: 15px;
+    text-align: center;
+    max-width: 300px;
+    box-shadow: 0 0 20px #fff;
+    transition: transform 0.4s ease;
+    z-index: 1000;
+  }
+  .popup.show {
+    transform: translate(-50%,-50%) scale(1);
+  }
+  .popup h2 {
+    margin-top: 0;
+    font-size: 1.2em;
+    color: #ffdf6c;
+  }
+  .popup button {
+    margin-top: 10px;
+    padding: 5px 15px;
+    border: none;
+    background: #ffdf6c;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<div class="popup" id="popup">
+  <h2 id="dreamTitle"></h2>
+  <p id="dreamNote"></p>
+  <button onclick="closePopup()">Close</button>
+</div>
+
+<script>
+const canvas = document.getElementById('sky');
+const ctx = canvas.getContext('2d');
+let w, h;
+let stars = [];
+let dreams = [
+  ["Trip to Bali in my 30s","Sun, sea, and you — in Bali, living your dream."],
+  ["Trip to Manali with gang","The laughter will echo in the valleys."],
+  ["Gifting maa-baba with first salary","The purest first paycheck ever."],
+  ["Family dinner date","One table, many hearts."],
+  ["Buying own car","Your own keys, your own road."],
+  ["Trip to Paris","Lights, love, and you in the city of dreams."],
+  ["Bouquet on 20th birthday","The bloom that marks your twenties."],
+  ["Trampoline date","Up in the air, with hearts even higher."],
+  ["Clubbing all night with permission","We’ll dance till the sun comes."],
+  ["Puja twinning","Festivals + love = your kind of magic."],
+  ["Crazy drunk night","A wild night you’ll actually remember."],
+  ["Lantern festival","Wishes flying into the night sky."],
+  ["Trekking in Himachal","Every step, a view worth the climb."],
+  ["Ice cream date","Sweetness in every bite."],
+  ["Bungee jumping","Free fall, full trust."],
+  ["Scuba diving in Andamans","Deep blue, deeper peace."]
+];
+
+function resize() {
+  w = canvas.width = window.innerWidth;
+  h = canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resize);
+resize();
+
+function createStars() {
+  stars = [];
+  for (let i=0; i<dreams.length; i++) {
+    stars.push({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      r: 3 + Math.random()*2,
+      dx: (Math.random()-0.5)*0.2,
+      dy: (Math.random()-0.5)*0.2,
+      dream: dreams[i]
+    });
+  }
+}
+createStars();
+
+function drawStars() {
+  ctx.clearRect(0,0,w,h);
+  for (let s of stars) {
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+    ctx.fillStyle = 'white';
+    ctx.shadowColor = 'white';
+    ctx.shadowBlur = 10;
+    ctx.fill();
+    s.x += s.dx;
+    s.y += s.dy;
+    if(s.x<0||s.x>w) s.dx*=-1;
+    if(s.y<0||s.y>h) s.dy*=-1;
+  }
+  requestAnimationFrame(drawStars);
+}
+drawStars();
+
+canvas.addEventListener('click', function(e){
+  const mx = e.clientX, my = e.clientY;
+  for(let s of stars){
+    const dist = Math.hypot(s.x - mx, s.y - my);
+    if(dist < s.r+5){
+      showPopup(s.dream[0], s.dream[1]);
+      break;
+    }
+  }
+});
+
+const popup = document.getElementById('popup');
+function showPopup(title, note){
+  document.getElementById('dreamTitle').innerText = title;
+  document.getElementById('dreamNote').innerText = note;
+  popup.classList.add('show');
+}
+function closePopup(){
+  popup.classList.remove('show');
+}
+</script>
+</body>
+</html>
